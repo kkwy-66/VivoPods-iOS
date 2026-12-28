@@ -1,6 +1,5 @@
 import Foundation
 import CoreBluetooth
-import VivoPodsKit
 
 /// CoreBluetooth 中心角色：扫描 → 连接 → 发现特征 → 订阅通知 → 握手 → 查询电量 → 轮询 / 处理主动上报。
 /// 所有 UI 状态更新都回到主队列；bleManager 由 SwiftUI @StateObject 持有。

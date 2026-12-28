@@ -1,5 +1,4 @@
 import SwiftUI
-import VivoPodsKit
 
 /// AirPods 风格电量弹窗卡片（v0.1：应用内展示；系统级后台自动弹窗为第二阶段）
 struct BatteryPopupCard: View {

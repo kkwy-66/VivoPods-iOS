@@ -1,5 +1,4 @@
 import SwiftUI
-import VivoPodsKit
 
 struct ContentView: View {
     @EnvironmentObject private var ble: VivoBLEManager
