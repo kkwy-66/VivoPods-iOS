@@ -1,0 +1,122 @@
+name: VivoPods iOS Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: macOS 编译与协议测试
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode 版本
+        run: xcodebuild -version
+
+      - name: Windows 侧协议向量回归
+        run: python3 tools/vivo_protocol_check.py
+
+      - name: Swift 协议核心单元测试
+        run: swift test
+
+      - name: 编译 iOS 模拟器版（无需签名，验证 App 代码可编译）
+        run: |
+          xcodebuild -project VivoPodsApp/VivoPods.xcodeproj \
+            -scheme VivoPods \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: 构建未签名设备 IPA（零成本方案：交给 Windows 的 Sideloadly / AltStore 签名）
+        run: |
+          set -euo pipefail
+          xcodebuild -project VivoPodsApp/VivoPods.xcodeproj \
+            -scheme VivoPods \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT=build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+          mkdir -p build/unsigned/Payload
+          cp -R build/Release-iphoneos/VivoPods.app build/unsigned/Payload/
+          (cd build/unsigned && zip -qr ../VivoPods-unsigned.ipa Payload)
+          ls -lh build/VivoPods-unsigned.ipa
+
+      - name: 上传未签名 IPA 构件
+        uses: actions/upload-artifact@v4
+        with:
+          name: VivoPods-unsigned-IPA
+          path: build/VivoPods-unsigned.ipa
+
+      - name: 签名并导出可安装 IPA（可选：需配置 Apple 签名 Secrets）
+        if: ${{ secrets.SIGNING_CERTIFICATE_P12 != '' && secrets.MOBILE_PROVISION != '' }}
+        env:
+          P12_BASE64: ${{ secrets.SIGNING_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
+          MOBILE_PROVISION_BASE64: ${{ secrets.MOBILE_PROVISION }}
+          TEAM_ID: ${{ secrets.DEVELOPMENT_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          KEYCHAIN="$RUNNER_TEMP/vivopods.keychain-db"
+          security create-keychain -p "vivopods-ci" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "vivopods-ci" "$KEYCHAIN"
+          echo "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "vivopods-ci" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+
+          echo "$MOBILE_PROVISION_BASE64" | base64 --decode > "$RUNNER_TEMP/VivoPods.mobileprovision"
+          PROFILE_NAME=$(security cms -D -i "$RUNNER_TEMP/VivoPods.mobileprovision" \
+            | plutil -extract Name raw -o - -)
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          PROFILE_UUID=$(security cms -D -i "$RUNNER_TEMP/VivoPods.mobileprovision" \
+            | plutil -extract UUID raw -o - -)
+          cp "$RUNNER_TEMP/VivoPods.mobileprovision" \
+            "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+
+          mkdir -p build
+          xcodebuild -project VivoPodsApp/VivoPods.xcodeproj \
+            -scheme VivoPods \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/VivoPods.xcarchive \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
+            archive
+
+          cat > build/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>development</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.vivopods.ios</key><string>${PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild -exportArchive \
+            -archivePath build/VivoPods.xcarchive \
+            -exportPath build/ipa \
+            -exportOptionsPlist build/ExportOptions.plist
+
+      - name: 上传 IPA 构件
+        if: ${{ secrets.SIGNING_CERTIFICATE_P12 != '' && secrets.MOBILE_PROVISION != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: VivoPods-IPA
+          path: build/ipa/*.ipa
