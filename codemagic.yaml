@@ -27,7 +27,7 @@ workflows:
             -scheme VivoPods \
             -configuration Release \
             -sdk iphoneos \
-            SYMROOT=build \
+            SYMROOT="$PWD/build" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             build
