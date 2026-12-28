@@ -198,7 +198,7 @@ extension VivoBLEManager: CBCentralManagerDelegate {
                         rssi RSSI: NSNumber) {
         let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? peripheral.name ?? ""
         let manufacturerData = advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data
-        let fastPair = manufacturerData.map { VivoFastPairAdvertisement.parse([UInt8]($0)) }
+        let fastPair = manufacturerData.flatMap { VivoFastPairAdvertisement.parse([UInt8]($0)) }
         let isVivo = fastPair != nil
             || name.localizedCaseInsensitiveContains("vivo")
             || name.localizedCaseInsensitiveContains("iQOO")
