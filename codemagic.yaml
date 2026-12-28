@@ -1,0 +1,39 @@
+# 备用免费云 Mac 编译通道（GitHub Actions 排队过久时使用）
+# 个人免费档每月含 macOS M2 构建分钟数，无需付费 Apple Developer 账号：
+# 用 GitHub 登录 codemagic.io → 连接 kkwy-66/VivoPods-iOS → 开始构建 workflows/vivopods-ios → 下载 IPA
+workflows:
+  vivopods-ios:
+    name: VivoPods unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    scripts:
+      - name: Windows-side protocol vector checks
+        script: python3 tools/vivo_protocol_check.py
+      - name: Swift protocol unit tests
+        script: swift test
+      - name: Build unsigned device IPA
+        script: |
+          set -euo pipefail
+          xcodebuild -project VivoPodsApp/VivoPods.xcodeproj \
+            -scheme VivoPods \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT=build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+          mkdir -p build/unsigned/Payload
+          cp -R build/Release-iphoneos/VivoPods.app build/unsigned/Payload/
+          (cd build/unsigned && zip -qr ../VivoPods-unsigned.ipa Payload)
+          ls -lh build/VivoPods-unsigned.ipa
+    artifacts:
+      - build/VivoPods-unsigned.ipa
