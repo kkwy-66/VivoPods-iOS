@@ -25,6 +25,7 @@
 |---|---|---|---|---|
 | **A. GitHub Actions + Sideloadly** | **¥0** | **完全不需要** | GitHub 云端自动出未签名 IPA → Windows 装 Sideloadly + iTunes → USB 连 iPhone → 拖入 IPA → 输入免费 Apple ID → 安装 | **推荐：零成本、最简单** |
 | B. GitHub Actions + AltStore / SideStore | ¥0 | 完全不需要 | 未签名 IPA → AltServer(Windows) 装 AltStore 到手机 → 手机内导入 IPA；SideStore 首次配对后可在手机端自行续签 | 不想每周插线、愿意多折腾一步 |
+| B2. Codemagic 免费云 Mac + Sideloadly | ¥0 | 完全不需要 | 仓库根目录已有 `codemagic.yaml`，用 GitHub 登录 codemagic.io → 连接 `VivoPods-iOS` → 跑 `vivopods-ios` → 下载未签名 IPA → Sideloadly 签名安装 | GitHub Actions macOS Runner 排队过久时的备用通道（个人免费档每月 250 分钟 macOS M2，2026-12-16 起） |
 | C. 借朋友 Mac 30 分钟 | ¥0 | 借一次 | Xcode 登录免费 Apple ID，导出 `.p12` + `.mobileprovision` → 传 GitHub Secrets → 云端出可直接安装 IPA | 有 Mac 可借时 |
 | D. Apple Developer 个人账号 | $99/年（约 ¥688） | 完全不需要 | Windows 网页端生成证书 → 上传 GitHub Secrets → 云端出 IPA → TestFlight 安装，1 年有效、无 7 天限制 | 以后想长期维护/上架 |
 
