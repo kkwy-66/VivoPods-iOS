@@ -1,0 +1,11 @@
+.DS_Store
+build/
+*.xcuserstate
+xcuserdata/
+*.p12
+*.mobileprovision
+*.ipa
+*.xcarchive
+.secrets/
+.env
+.workbuddy/
