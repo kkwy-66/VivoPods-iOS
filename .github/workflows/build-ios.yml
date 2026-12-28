@@ -9,6 +9,9 @@ jobs:
   build:
     name: macOS 编译与协议测试
     runs-on: macos-latest
+    env:
+      SIGNING_CERTIFICATE_P12: ${{ secrets.SIGNING_CERTIFICATE_P12 }}
+      MOBILE_PROVISION: ${{ secrets.MOBILE_PROVISION }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,7 +57,7 @@ jobs:
           path: build/VivoPods-unsigned.ipa
 
       - name: 签名并导出可安装 IPA（可选：需配置 Apple 签名 Secrets）
-        if: ${{ secrets.SIGNING_CERTIFICATE_P12 != '' && secrets.MOBILE_PROVISION != '' }}
+        if: ${{ env.SIGNING_CERTIFICATE_P12 != '' && env.MOBILE_PROVISION != '' }}
         env:
           P12_BASE64: ${{ secrets.SIGNING_CERTIFICATE_P12 }}
           P12_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
@@ -115,7 +118,7 @@ jobs:
             -exportOptionsPlist build/ExportOptions.plist
 
       - name: 上传 IPA 构件
-        if: ${{ secrets.SIGNING_CERTIFICATE_P12 != '' && secrets.MOBILE_PROVISION != '' }}
+        if: ${{ env.SIGNING_CERTIFICATE_P12 != '' && env.MOBILE_PROVISION != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: VivoPods-IPA
