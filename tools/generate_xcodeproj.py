@@ -56,8 +56,10 @@ def main() -> None:
     target_debug = oid("cfg:target:debug")
     target_release = oid("cfg:target:release")
 
+    # Kit 组的 path 已经是 ../Sources/VivoPodsKit（相对 VivoPodsApp 目录），
+    # 组内文件引用只需写文件名，否则会拼出 Sources/Sources/... 双重路径。
     all_sources = [(name, "VivoPods", name) for name in APP_SOURCES] + [
-        (name, "VivoPodsKit", f"../Sources/VivoPodsKit/{name}") for name in KIT_SOURCES
+        (name, "VivoPodsKit", name) for name in KIT_SOURCES
     ]
     refs = {}
     for name, group, path in all_sources:

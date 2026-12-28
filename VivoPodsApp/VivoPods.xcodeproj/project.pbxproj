@@ -19,7 +19,7 @@
 		AA4DAF5CA5833EB10C314073 /* BLECentralManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BLECentralManager.swift"; sourceTree = "<group>"; };
 		AABAFFEBA50E931BE87B5E13 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView.swift"; sourceTree = "<group>"; };
 		AA3D9ED0348E7081A3E41B5D /* BatteryPopupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BatteryPopupView.swift"; sourceTree = "<group>"; };
-		AA4D53DA9B1AA069FAEC71F0 /* VivoProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../Sources/VivoPodsKit/VivoProtocol.swift"; sourceTree = "<group>"; };
+		AA4D53DA9B1AA069FAEC71F0 /* VivoProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VivoProtocol.swift"; sourceTree = "<group>"; };
 		AAC3AB1665D873D30476BB3F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AAD1A2A5F0BFEB69AC8A8457 /* VivoPods.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VivoPods.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
