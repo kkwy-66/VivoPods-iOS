@@ -12,7 +12,7 @@ final class VivoPodsKitTests: XCTestCase {
         )
     }
 
-    func testParseRealBatteryReport() {
+    func testParseRealBatteryReport() throws {
         // 真机抓包样本：00 1B 82 07 00 55 5E FF 00 → 左 85%、右 94%、仓无效、均未充电
         let bytes: [UInt8] = [0x00, 0x1B, 0x82, 0x07, 0x00, 0x55, 0x5E, 0xFF, 0x00]
         let frame = try XCTUnwrap(VivoFrame.parseGATT(bytes))
@@ -29,7 +29,7 @@ final class VivoPodsKitTests: XCTestCase {
         XCTAssertFalse(state.right.isCharging)
     }
 
-    func testChargingFlags() {
+    func testChargingFlags() throws {
         let bytes: [UInt8] = [0x00, 0x1B, 0x82, 0x07, 0x00, 0x55, 0x5E, 0x3C, 0x07]
         let frame = try XCTUnwrap(VivoFrame.parseGATT(bytes))
         let state = try XCTUnwrap(BatteryState.parse(frame))
@@ -39,7 +39,7 @@ final class VivoPodsKitTests: XCTestCase {
         XCTAssertTrue(state.caseBox.isCharging)
     }
 
-    func testBatteryCacheKeepsOldLevelButMarksStale() {
+    func testBatteryCacheKeepsOldLevelButMarksStale() throws {
         var cache = BatteryCache()
         let first = try XCTUnwrap(BatteryState.parse(
             VivoFrame.parseGATT([0x00, 0x1B, 0x82, 0x07, 0x00, 0x55, 0x5E, 0x3C, 0x01])!
@@ -75,7 +75,7 @@ final class VivoPodsKitTests: XCTestCase {
         XCTAssertEqual(bytes, [0x00, 0x1B, 0x05, 0x09, 0x14, 0x1A, 0x08, 0x06, 0x0B, 0x0C, 0x1D])
     }
 
-    func testFastPairAdvertisement() {
+    func testFastPairAdvertisement() throws {
         let bytes: [UInt8] = [0x37, 0x08, 0x08, 0x01, 0xAA, 0xBB, 0xCC, 0x11, 0x22, 0x33]
         let identity = try XCTUnwrap(VivoFastPairAdvertisement.parse(bytes))
         XCTAssertEqual(identity.uuid, 0x0837)
@@ -84,7 +84,7 @@ final class VivoPodsKitTests: XCTestCase {
         XCTAssertNil(VivoFastPairAdvertisement.parse([0x11, 0x22, 0x08, 0x01]))
     }
 
-    func testTelemetryCrossCheck() {
+    func testTelemetryCrossCheck() throws {
         let json = "{\"eventId\":\"x\",\"C\":\"85_94\",\"V\":\"2.11.1_2.11.1\"}"
         let frame = VivoFrame(vendor: 0x001B, command: 0x8224, payload: Array(json.utf8))
         let pair = try XCTUnwrap(VivoTelemetry.crossCheckLevels(from: frame))
